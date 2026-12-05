@@ -1,4 +1,6 @@
 // Everything the site shows lives here. Edit this file, not the HTML.
+// One exception: index.html keeps a plain-text copy of the bio, projects and contact
+// details (#nb-static) for search engines. When you change those here, update it too.
 
 window.PORTFOLIO = {
   name: 'Stylianos Kyriakou',
@@ -13,10 +15,10 @@ window.PORTFOLIO = {
   phone: '+357 99 216265',
   linkedin: 'https://www.linkedin.com/in/stylianos-kyriakou-66a716300/',
 
-  // TODO: make this sound like you
+  // Keep it short: the about page has room for about 400 characters
   bio: [
-    "I'm Stylianos, a developer from Limassol, Cyprus. I like taking an idea from a scribble in a notebook to something that actually runs.",
-    'Lately that means university projects, startup experiments like PhysioPath, and small automations that save me time.',
+    "I'm Stylianos, a Computer Science student at the University of Cyprus and a web developer in Limassol. I build web apps and online stores with Next.js, Supabase and Stripe, from a scribble in a notebook to the live launch.",
+    'My work so far: PhysioPath, a Greek-first assistant for physiotherapists, plus Exotic Lives, Fancy Accessories and the POAA Sea Marathon fundraiser.',
   ],
 
   // The list next to the photo on the about page
@@ -39,13 +41,13 @@ window.PORTFOLIO = {
   projects: [
     {
       title: 'PhysioPath',
-      kind: 'Startup idea',
-      description: 'Voice notes from physiotherapists turned into home exercise programs for patients and clinical notes for the clinic, in Greek, for small practices in Cyprus and Greece.',
-      tags: ['Startup', 'Voice → text', 'Healthcare'],
-      note: 'talk for 30s → get the whole plan',
+      kind: 'Startup · Healthcare AI',
+      description: 'A Greek-first assistant for physiotherapists. At the end of a session the physio talks for 30 seconds, and PhysioPath writes the GeSY clinical note and a home exercise program the patient opens on their phone. The physio approves everything.',
+      tags: ['Next.js', 'Supabase', 'Whisper + Claude'],
+      note: 'you talk, it does the paperwork',
       repo: 'https://github.com/HotVaDer/PhysioPath',
-      live: '',
-      image: '', // e.g. 'assets/img/physiopath.png' (16:9 works best)
+      live: 'https://physio-path-nine.vercel.app',
+      image: 'assets/img/physiopath.jpg',
     },
     {
       title: 'Exotic Lives',

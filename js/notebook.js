@@ -145,6 +145,9 @@
     </div>`;
   }).join('');
 
+  // The notebook now holds everything; drop the plain-text copy kept in index.html for search engines
+  document.getElementById('nb-static')?.remove();
+
   const leaves = [...book.querySelectorAll('.leaf')];
   const faceEls = [...book.querySelectorAll('.face')].sort((a, b) => a.dataset.face - b.dataset.face);
 

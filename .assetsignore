@@ -1,0 +1,12 @@
+# Files in the repo that are not part of the website (Cloudflare skips these when deploying)
+.assetsignore
+.DS_Store
+.git
+.gitignore
+.nojekyll
+.vscode
+.wrangler
+CNAME
+README.md
+wrangler.jsonc
+node_modules
