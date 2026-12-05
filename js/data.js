@@ -11,7 +11,7 @@ window.PORTFOLIO = {
   githubUser: 'HotVaDer',
   avatar: 'https://github.com/HotVaDer.png?size=400',
   photo: 'assets/img/me.jpg',
-  email: 'skyria05@ucy.ac.cy',
+  email: 'stylianoskyriakou@icloud.com',
   phone: '+357 99 216265',
   linkedin: 'https://www.linkedin.com/in/stylianos-kyriakou-66a716300/',
 
