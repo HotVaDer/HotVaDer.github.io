@@ -43,7 +43,7 @@ window.SITE = (() => {
   })(t0);
 
   // ---- Paddock pass ----
-  document.getElementById('pass-photo').src = D.avatar;
+  document.getElementById('pass-photo').src = D.passPhoto || D.photo || D.avatar;
   document.getElementById('pass-links').innerHTML = links
     .map((l) => `<a href="${esc(l.href)}"${linkAttrs(l.href)}><span>${l.label}</span><b>${esc(l.text)}</b></a>`)
     .join('');

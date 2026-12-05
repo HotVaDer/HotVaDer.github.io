@@ -49,5 +49,6 @@ The live site updates a minute or so later.
 - `index.html` also keeps a plain-text copy of the bio, projects and contact details (`#nb-static`) so search engines can read them without running JavaScript. When you change those in `data.js`, update that copy too.
 - Contact links (`email`, `phone`, `linkedin`) live in `data.js`; any left empty stay hidden.
 - Add screenshots (16:9) to `assets/img/` and set each project's `image`.
-- The photo on the about page is `assets/img/me.jpg` (`photo` in `data.js`); the paddock pass uses your GitHub avatar (`avatar`).
+- The photo on the about page is `assets/img/me.jpg` (`photo` in `data.js`); the paddock pass uses a tight 160px crop of it, `assets/img/me-pass.jpg` (`passPhoto`). The GitHub avatar (`avatar`) is only a fallback.
+- `hiddenRepos` in `data.js` keeps repos out of "more in the garage".
 - The hero text lives in `index.html`.

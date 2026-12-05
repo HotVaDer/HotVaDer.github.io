@@ -11,7 +11,8 @@ window.PORTFOLIO = {
   githubUser: 'HotVaDer',
   avatar: 'https://github.com/HotVaDer.png?size=400',
   photo: 'assets/img/me.jpg',
-  email: 'stylianoskyriakou@icloud.com',
+  passPhoto: 'assets/img/me-pass.jpg', // tight square crop of the photo for the paddock pass
+  email: 'sk@stylianoskyriakou.com',
   phone: '+357 99 216265',
   linkedin: 'https://www.linkedin.com/in/stylianos-kyriakou-66a716300/',
 
@@ -83,7 +84,11 @@ window.PORTFOLIO = {
 
   // "More in the garage": live list of public repos
   repoCount: 6,
-  hiddenRepos: ['HotVaDer.github.io', 'HotVaDer', 'skills-review-pull-requests'],
+  hiddenRepos: [
+    'HotVaDer.github.io', 'HotVaDer', 'skills-review-pull-requests',
+    // university coursework
+    'EPL231-Data-Structures', 'EPL232--Programming-Techniques-and-Tools', 'NTUA-Databases', 'DATABASES', 'OPERATINGSYSTEMS',
+  ],
 
   contactBlurb: 'Got an idea, a project, or a spare seat in a GT2 RS? My inbox is open.',
 
