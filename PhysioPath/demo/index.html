@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:title" content="PhysioPath demo">
+<meta property="og:description" content="Σύντομο βίντεο με το PhysioPath (1:42), από τη φωνή του φυσιοθεραπευτή στη σημείωση για τον ΓεΣΥ και το πρόγραμμα του ασθενή.">
+<meta property="og:image" content="https://stylianoskyriakou.com/PhysioPath/demo/poster-2026-11.jpg">
+<title>PhysioPath demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap">
+<style>
+  /* The app's paper look (PhysioPath, 08-app/app/globals.css): the desk with faint «Φ» marks, one sheet of
+     paper on it, Literata, ink-coloured text, square corners, green actions, flat coloured boxes. No dark mode,
+     like the app. */
+  :root {
+    --desk: #e7e0d2;      /* the desk the sheet lies on */
+    --sheet: #fffdf7;     /* the paper */
+    --ink: #2b2420;       /* text                      15:1 */
+    --muted: #554a42;     /* labels, notes             8.4:1 */
+    --line: #6e655d;      /* the line you write on     5.6:1 */
+    --hairline: #cfc6b4;  /* decorative rules only */
+    --action: #1e5a43;    /* buttons, links            7.9:1 */
+    --action-hover: #15412f;
+    --error: #921f12;
+    --yellow: #f6e7a9; --pink: #f3d3d8; --green: #e3eedf;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; color: var(--ink);
+    font-family: "Literata", Georgia, serif; font-size: 18px; line-height: 1.5;
+    background-color: var(--desk);
+    background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'><g fill='none' stroke-linecap='round'><g transform='translate(45 45)'><ellipse rx='16' ry='12.5' stroke='%23D5CBB7' stroke-width='4'/><line y1='-22' y2='22' stroke='%23C7D1BF' stroke-width='5'/></g><g transform='translate(135 135) rotate(-12)'><ellipse rx='16' ry='12.5' stroke='%23D5CBB7' stroke-width='4'/><line y1='-22' y2='22' stroke='%23C7D1BF' stroke-width='5'/></g></g></svg>");
+    background-size: 180px 180px;
+  }
+  a { color: var(--action); text-underline-offset: 3px; }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+
+  /* One sheet of paper, the video first, three short steps, the questionnaire. */
+  .wrap {
+    max-width: 960px; margin: 24px auto 48px; padding: 28px 44px 40px;
+    background: var(--sheet);
+    box-shadow: 0 1px 0 #cfc6b4, 0 18px 40px -24px rgba(43, 36, 32, .45);
+    display: grid; gap: 32px;
+  }
+  @media (max-width: 639px) { .wrap { margin: 12px 10px 32px; padding: 20px 18px 28px; gap: 26px; } }
+
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 2px solid var(--hairline); }
+  .brand { display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 600; }
+  .brand svg { flex: none; }
+  .lang-switch { display: inline-flex; gap: 4px; }
+  .lang-switch button {
+    min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent;
+    color: var(--action); font: inherit; font-size: 17px; font-weight: 600; cursor: pointer;
+  }
+  .lang-switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  header { display: grid; gap: 10px; max-width: 64ch; }
+  h1 { margin: 0; font-size: clamp(30px, 5vw, 40px); line-height: 1.12; font-weight: 600; text-wrap: balance; }
+  header p { margin: 0; font-size: 19px; }
+  h2 { margin: 0 0 14px; font-size: 26px; line-height: 1.2; font-weight: 600; }
+
+  .video { border: 2px solid var(--hairline); background: #000; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; background: #000; }
+  .under-video { margin-top: 14px; display: grid; gap: 14px; }
+  .meta { margin: 0; font-size: 16px; color: var(--muted); }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+  .cta {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 56px; padding: 0 24px; background: var(--action); color: #fff;
+    font-size: 19px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  }
+  .cta:hover { background: var(--action-hover); color: #fff; }
+  .cta.try { background: var(--sheet); color: var(--action); box-shadow: inset 0 0 0 2px var(--action); }
+  .cta.try:hover { background: var(--green); color: var(--action-hover); }
+  /* The opinion button pops in, then a green ring breathes around it until it is pressed (as the tour's
+     buttons in the app); it pops again when the video ends. Still for people who turned motion off. */
+  .cta:not(.try) { animation: cta-pop .5s cubic-bezier(.34, 1.56, .64, 1) .8s both, cta-ring 1.8s ease-out 1.6s infinite; }
+  .cta.again { animation: cta-pop .5s cubic-bezier(.34, 1.56, .64, 1) both; }
+  .cta.seen { animation: none; }
+  @keyframes cta-pop { 0% { transform: scale(.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes cta-ring { 0% { box-shadow: 0 0 0 0 rgb(30 90 67 / .5); } 70%, 100% { box-shadow: 0 0 0 14px rgb(30 90 67 / 0); } }
+  @media (prefers-reduced-motion: reduce) { .cta, .cta.again { animation: none !important; } .cta:not(.try):not(.seen) { box-shadow: 0 0 0 5px var(--yellow); } }
+  #gnomi { scroll-margin-top: 16px; }
+
+  /* The three steps: a green numbered circle, as the steps of the app's guided tour, and a rule between. */
+  ol { margin: 0; padding: 0; list-style: none; counter-reset: s; border-top: 2px solid var(--hairline); }
+  li { counter-increment: s; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--hairline); }
+  li::before {
+    content: counter(s); width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--action); color: #fff; font-weight: 600; font-size: 19px;
+  }
+  li b { display: block; font-size: 20px; font-weight: 600; margin-bottom: 2px; }
+
+  /* Questionnaire: one box per question, boxed choices like the app's patient list, fields with the label above. */
+  .lead { margin: 0 0 18px; max-width: 64ch; }
+  form { display: grid; gap: 16px; }
+  fieldset { margin: 0; min-width: 0; padding: 18px 20px; border: 2px solid var(--hairline); display: grid; gap: 12px; }
+  .q-title { font-weight: 600; font-size: 19px; line-height: 1.4; }
+  .num { color: var(--action); margin-right: 8px; }
+  .choices { display: flex; flex-wrap: wrap; gap: 10px; }
+  .choice { position: relative; }
+  .choice input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .choice span {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 0 16px; border: 2px solid var(--line); background: #fff;
+    cursor: pointer; user-select: none;
+  }
+  .choice span:hover { border-color: var(--action); }
+  .choice input:checked + span { border-color: var(--action); background: var(--green); font-weight: 600; }
+  .choice input:checked + span::before { content: "✓"; color: var(--action); font-weight: 700; }
+  .choice input:focus-visible + span { outline: 3px solid var(--action); outline-offset: 2px; }
+  .scale .choice span { width: 52px; padding: 0; }
+  .scale .choice input:checked + span::before { content: none; }
+  .scale-ends { display: flex; justify-content: space-between; max-width: 300px; font-size: 16px; color: var(--muted); }
+  /* a phone: the five numbers stay on one line */
+  @media (max-width: 639px) {
+    fieldset { padding: 16px 14px; }
+    .scale { gap: 6px; }
+    .scale .choice span { width: 46px; }
+    .scale-ends { max-width: 254px; }
+  }
+  .field { display: grid; gap: 6px; }
+  .field label { font-weight: 600; }
+  input[type="text"], textarea {
+    width: 100%; min-height: 48px; padding: 10px 12px; font: inherit; color: var(--ink);
+    background: #fff; border: 2px solid var(--line); border-radius: 0;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input[type="text"]:focus-visible, textarea:focus-visible { outline: 3px solid var(--action); outline-offset: 1px; border-color: var(--action); }
+  .consent { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; color: var(--muted); cursor: pointer; }
+  .consent input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--action); }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+  .submit { min-height: 56px; padding: 0 30px; border: 0; background: var(--action); color: #fff; font: inherit; font-size: 19px; font-weight: 700; cursor: pointer; }
+  .submit:hover { background: var(--action-hover); }
+  .submit:disabled { opacity: .6; cursor: progress; }
+  .status { margin: 0; font-size: 16px; }
+  .status.error { color: var(--error); font-weight: 600; }
+  /* Thank-you: the app's green note, with its bar on the left. */
+  .thanks { padding: 16px 20px; background: var(--green); border-left: 6px solid var(--action); }
+  .thanks:focus { outline: none; }
+  .thanks b { display: block; font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+  .thanks p { margin: 0; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  [hidden] { display: none !important; }
+
+  footer { border-top: 2px solid var(--hairline); padding-top: 18px; color: var(--muted); font-size: 16px; max-width: 70ch; }
+  footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <div class="brand"><svg width="22" height="30" viewBox="-20 -28 40 56" aria-hidden="true"><ellipse rx="16" ry="12.5" fill="none" stroke="#1e5a43" stroke-width="4"/><line y1="-24" y2="24" stroke="#1e5a43" stroke-width="5" stroke-linecap="round"/></svg>PhysioPath</div>
+    <div class="lang-switch" role="group" aria-label="Γλώσσα / Language">
+      <button type="button" data-lang="gr" aria-pressed="true">ΕΛ</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>Από τη φωνή σας στο πρόγραμμα του ασθενή</h1>
+    <p>Ένα σύντομο βίντεο με το PhysioPath, που φτιάχνω στο Πανεπιστήμιο Κύπρου, σε μια κλινική δοκιμής με φανταστικούς ασθενείς. Ο φυσιοθεραπευτής λέει τις ασκήσεις φωναχτά, όπως θα τις έλεγε στον ασθενή, και η εφαρμογή γράφει την κλινική σημείωση για τον ΓεΣΥ και το πρόγραμμα του ασθενή.</p>
+  </header>
+
+  <section>
+    <div class="video">
+      <video id="demo" controls playsinline preload="metadata" poster="poster-2026-11.jpg">
+        <source src="physiopath-demo-2026-11.mp4" type="video/mp4">
+        Ο browser σας δεν μπορεί να παίξει το βίντεο.
+      </video>
+    </div>
+    <div class="under-video">
+      <p class="meta">Διάρκεια 1:42 · Ελληνικά με αγγλικούς υπότιτλους · Οι ασθενείς στο βίντεο είναι φανταστικοί.</p>
+      <div class="ctas">
+        <a class="cta try" id="try" href="https://physio-path-nine.vercel.app/try?r=video">Δοκιμάστε το μόνοι σας →</a>
+        <a class="cta" href="#gnomi">Πείτε μας τη γνώμη σας ↓</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Τι βλέπετε στο βίντεο</h2>
+    <ol>
+      <li><div><b>Μιλάτε</b><span>Όποτε σας βολεύει, πριν, κατά τη διάρκεια ή μετά τη συνεδρία, λέτε τις ασκήσεις φωναχτά, όπως τις λέτε στον ασθενή. Το PhysioPath γράφει ό,τι είπατε· ξεκινάτε και από τα πρότυπα της κλινικής σας.</span></div></li>
+      <li><div><b>Σημείωση ΓεΣΥ και πρόγραμμα</b><span>Σε περίπου 15 δευτερόλεπτα: η κλινική σημείωση για τον ΓεΣΥ σε 4 μέρη και το πρόγραμμα του ασθενή σε απλά ελληνικά. Ό,τι λείπει ή δεν είναι σαφές, σας το ρωτάει. Εσείς εγκρίνετε· τίποτα δεν φτάνει στον ασθενή πριν από αυτό.</span></div></li>
+      <li><div><b>Ο ασθενής και η αίθουσα</b><span>Ο ασθενής ασκείται με το κινητό του. Η αίθουσα δείχνει σε μία οθόνη ποιος ασκείται, ποιος έχει απορία και ποιος πονάει, και το ημερολόγιο ποιος έκανε τις ασκήσεις του στο σπίτι και ποιος πόνεσε.</span></div></li>
+    </ol>
+  </section>
+
+  <section id="gnomi" aria-labelledby="gnomi-title">
+    <h2 id="gnomi-title">Πείτε μου τη γνώμη σας</h2>
+    <p class="lead">Περίπου 2 λεπτά. Απαντήστε όσες ερωτήσεις θέλετε, καμία δεν είναι υποχρεωτική. Η ειλικρινής γνώμη σας, θετική ή αρνητική, με βοηθά περισσότερο.</p>
+
+    <form id="feedback" novalidate>
+      <fieldset aria-labelledby="q1">
+        <div class="q-title" id="q1"><span class="num">1</span>Ποιος είναι ο ρόλος σας;</div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="role" value="physio"><span>Φυσιοθεραπευτής/τρια</span></label>
+          <label class="choice"><input type="radio" name="role" value="owner"><span>Ιδιοκτήτης/τρια κέντρου</span></label>
+          <label class="choice"><input type="radio" name="role" value="head"><span>Υπεύθυνος/η τμήματος</span></label>
+          <label class="choice"><input type="radio" name="role" value="assistant"><span>Βοηθός</span></label>
+          <label class="choice"><input type="radio" name="role" value="other"><span>Άλλο</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset aria-labelledby="q2">
+        <div class="q-title" id="q2"><span class="num">2</span>Πόσα άτομα δουλεύουν στο κέντρο σας;</div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="team_size" value="1"><span>Μόνο εγώ</span></label>
+          <label class="choice"><input type="radio" name="team_size" value="2 to 4"><span>2–4</span></label>
+          <label class="choice"><input type="radio" name="team_size" value="5 to 10"><span>5–10</span></label>
+          <label class="choice"><input type="radio" name="team_size" value="10+"><span>Πάνω από 10</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset aria-labelledby="q3">
+        <div class="q-title" id="q3"><span class="num">3</span>Πόσο χρήσιμο σας φαίνεται να λέτε τις ασκήσεις φωναχτά και να γράφονται μόνες τους η κλινική σημείωση και το πρόγραμμα;</div>
+        <div>
+          <div class="choices scale">
+            <label class="choice"><input type="radio" name="useful_voice" value="1"><span>1</span></label>
+            <label class="choice"><input type="radio" name="useful_voice" value="2"><span>2</span></label>
+            <label class="choice"><input type="radio" name="useful_voice" value="3"><span>3</span></label>
+            <label class="choice"><input type="radio" name="useful_voice" value="4"><span>4</span></label>
+            <label class="choice"><input type="radio" name="useful_voice" value="5"><span>5</span></label>
+          </div>
+          <div class="scale-ends" aria-hidden="true"><span>Καθόλου</span><span>Πολύ</span></div>
+        </div>
+      </fieldset>
+
+      <fieldset aria-labelledby="q4">
+        <div class="q-title" id="q4"><span class="num">4</span>Πόσο χρήσιμη σας φαίνεται η «Αίθουσα», η οθόνη που δείχνει ποιος ασκείται, ποιος έχει απορία και ποιος πονάει;</div>
+        <div>
+          <div class="choices scale">
+            <label class="choice"><input type="radio" name="useful_room" value="1"><span>1</span></label>
+            <label class="choice"><input type="radio" name="useful_room" value="2"><span>2</span></label>
+            <label class="choice"><input type="radio" name="useful_room" value="3"><span>3</span></label>
+            <label class="choice"><input type="radio" name="useful_room" value="4"><span>4</span></label>
+            <label class="choice"><input type="radio" name="useful_room" value="5"><span>5</span></label>
+          </div>
+          <div class="scale-ends" aria-hidden="true"><span>Καθόλου</span><span>Πολύ</span></div>
+        </div>
+      </fieldset>
+
+      <fieldset aria-labelledby="q5">
+        <div class="q-title" id="q5"><span class="num">5</span>Θα το χρησιμοποιούσατε στο κέντρο σας;</div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="would_use" value="yes"><span>Ναι</span></label>
+          <label class="choice"><input type="radio" name="would_use" value="maybe"><span>Ίσως</span></label>
+          <label class="choice"><input type="radio" name="would_use" value="no"><span>Όχι</span></label>
+        </div>
+        <div class="field">
+          <label for="why">Γιατί;</label>
+          <textarea id="why" name="why" maxlength="2000"></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset aria-labelledby="q6">
+        <div class="q-title" id="q6"><span class="num">6</span>Τι λείπει ή τι δεν σας αρέσει;</div>
+        <div class="field">
+          <label for="missing" class="hp">Τι λείπει ή τι δεν σας αρέσει;</label>
+          <textarea id="missing" name="missing" maxlength="2000"></textarea>
+        </div>
+      </fieldset>
+
+      <fieldset aria-labelledby="q7">
+        <div class="q-title" id="q7"><span class="num">7</span>Θέλετε να κανονίσουμε μια σύντομη συνάντηση (15–20 λεπτά);</div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="wants_meeting" value="yes"><span>Ναι</span></label>
+          <label class="choice"><input type="radio" name="wants_meeting" value="no"><span>Όχι, ευχαριστώ</span></label>
+        </div>
+        <div id="meeting-fields" hidden>
+          <div class="field">
+            <label for="contact">Email ή τηλέφωνο για να επικοινωνήσω μαζί σας</label>
+            <input type="text" id="contact" name="contact" maxlength="200" autocomplete="email">
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label for="clinic">Όνομα κέντρου (προαιρετικό)</label>
+            <input type="text" id="clinic" name="clinic" maxlength="200" autocomplete="organization">
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="hp" aria-hidden="true">
+        <label for="website">Μην το συμπληρώσετε</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <label class="consent">
+        <input type="checkbox" id="consent" name="consent">
+        <span>Οι απαντήσεις χρησιμοποιούνται μόνο για την έρευνα του μαθήματος ΕΠΛ679 «Ηλεκτρονική Υγεία» και δεν δημοσιεύονται με το όνομά σας ή του κέντρου. Δεν γράφω στοιχεία ασθενών.</span>
+      </label>
+
+      <div class="actions">
+        <button type="submit" class="submit" id="send">Αποστολή</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <div class="thanks" id="thanks" tabindex="-1" hidden>
+      <b>Ευχαριστώ πολύ!</b>
+      <p id="thanks-text">Η γνώμη σας καταγράφηκε.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Πρωτότυπο σε δοκιμή, με φανταστικούς ασθενείς. Δεν πωλείται ακόμα και δεν θα χρησιμοποιηθεί με πραγματικά δεδομένα πριν ολοκληρωθεί ο έλεγχος GDPR. Δεν κάνει διάγνωση και δεν προτείνει θεραπεία: ο φυσιοθεραπευτής αποφασίζει και εγκρίνει, το PhysioPath γράφει.</p>
+    <p>Στυλιανός · Τμήμα Πληροφορικής, Πανεπιστήμιο Κύπρου</p>
+  </footer>
+</main>
+<script>
+  // Sends the answers to a Google Sheet (Apps Script web app, source in the main branch:
+  // 07-outreach/feedback/apps-script.gs). Plain-text JSON keeps it a "simple" request, so no CORS preflight.
+  const ENDPOINT = "https://script.google.com/macros/s/AKfycbyh9U0WHILQ_2DcB071b_mo1kUocB-wSRWPAojnWn9JiHMpnq0a4NWmho6yj0pRoxyFSw/exec";
+  const FIELDS = ["role", "team_size", "useful_voice", "useful_room", "would_use", "why", "missing", "wants_meeting", "contact", "clinic"];
+
+  // Language: Greek is written in the HTML; English swaps every text node through this table.
+  // ?lang=en in the link opens in English; the choice is remembered on this device.
+  const EN = {
+    "PhysioPath demo": "PhysioPath demo",
+    "Από τη φωνή σας στο πρόγραμμα του ασθενή": "From your voice to the patient's program",
+    "Ένα σύντομο βίντεο με το PhysioPath, που φτιάχνω στο Πανεπιστήμιο Κύπρου, σε μια κλινική δοκιμής με φανταστικούς ασθενείς. Ο φυσιοθεραπευτής λέει τις ασκήσεις φωναχτά, όπως θα τις έλεγε στον ασθενή, και η εφαρμογή γράφει την κλινική σημείωση για τον ΓεΣΥ και το πρόγραμμα του ασθενή.":
+      "A short video of PhysioPath, which I'm building at the University of Cyprus, in a demo clinic with fictional patients. The physiotherapist says the exercises out loud, just as they would tell the patient, and the app writes the GeSY clinical note and the patient's program.",
+    "Ο browser σας δεν μπορεί να παίξει το βίντεο.": "Your browser can't play this video.",
+    "Διάρκεια 1:42 · Ελληνικά με αγγλικούς υπότιτλους · Οι ασθενείς στο βίντεο είναι φανταστικοί.": "1:42 · In Greek with English subtitles · The patients in the video are fictional.",
+    "Δοκιμάστε το μόνοι σας →": "Try it yourself →",
+    "Πείτε μας τη γνώμη σας ↓": "Tell us your opinion ↓",
+    "Τι βλέπετε στο βίντεο": "What you see in the video",
+    "Μιλάτε": "You talk",
+    "Όποτε σας βολεύει, πριν, κατά τη διάρκεια ή μετά τη συνεδρία, λέτε τις ασκήσεις φωναχτά, όπως τις λέτε στον ασθενή. Το PhysioPath γράφει ό,τι είπατε· ξεκινάτε και από τα πρότυπα της κλινικής σας.":
+      "Whenever it suits you, before, during or after the session, you say the exercises out loud, the way you tell the patient. PhysioPath writes down what you said; you can also start from your clinic's templates.",
+    "Σημείωση ΓεΣΥ και πρόγραμμα": "GeSY note and program",
+    "Σε περίπου 15 δευτερόλεπτα: η κλινική σημείωση για τον ΓεΣΥ σε 4 μέρη και το πρόγραμμα του ασθενή σε απλά ελληνικά. Ό,τι λείπει ή δεν είναι σαφές, σας το ρωτάει. Εσείς εγκρίνετε· τίποτα δεν φτάνει στον ασθενή πριν από αυτό.":
+      "In about 15 seconds: the GeSY clinical note in 4 parts and the patient's program in plain Greek. Anything missing or unclear, it asks you. You approve; nothing reaches the patient before that.",
+    "Ο ασθενής και η αίθουσα": "The patient and the room",
+    "Ο ασθενής ασκείται με το κινητό του. Η αίθουσα δείχνει σε μία οθόνη ποιος ασκείται, ποιος έχει απορία και ποιος πονάει, και το ημερολόγιο ποιος έκανε τις ασκήσεις του στο σπίτι και ποιος πόνεσε.":
+      "The patient exercises with their phone. The room board shows on one screen who is exercising, who has a question and who is in pain, and the diary shows who did their exercises at home and who was in pain.",
+    "Πείτε μου τη γνώμη σας": "Tell me your opinion",
+    "Περίπου 2 λεπτά. Απαντήστε όσες ερωτήσεις θέλετε, καμία δεν είναι υποχρεωτική. Η ειλικρινής γνώμη σας, θετική ή αρνητική, με βοηθά περισσότερο.":
+      "About 2 minutes. Answer as many questions as you like, none are required. Your honest opinion, good or bad, helps me most.",
+    "Ποιος είναι ο ρόλος σας;": "What is your role?",
+    "Φυσιοθεραπευτής/τρια": "Physiotherapist",
+    "Ιδιοκτήτης/τρια κέντρου": "Clinic owner",
+    "Υπεύθυνος/η τμήματος": "Head of department",
+    "Βοηθός": "Assistant",
+    "Άλλο": "Other",
+    "Πόσα άτομα δουλεύουν στο κέντρο σας;": "How many people work at your clinic?",
+    "Μόνο εγώ": "Just me",
+    "Πάνω από 10": "More than 10",
+    "Πόσο χρήσιμο σας φαίνεται να λέτε τις ασκήσεις φωναχτά και να γράφονται μόνες τους η κλινική σημείωση και το πρόγραμμα;":
+      "How useful is it to say the exercises out loud and have the clinical note and program written for you?",
+    "Καθόλου": "Not at all",
+    "Πολύ": "Very",
+    "Πόσο χρήσιμη σας φαίνεται η «Αίθουσα», η οθόνη που δείχνει ποιος ασκείται, ποιος έχει απορία και ποιος πονάει;":
+      "How useful is the room board, the screen that shows who is exercising, who has a question and who is in pain?",
+    "Θα το χρησιμοποιούσατε στο κέντρο σας;": "Would you use it at your clinic?",
+    "Ναι": "Yes",
+    "Ίσως": "Maybe",
+    "Όχι": "No",
+    "Γιατί;": "Why?",
+    "Τι λείπει ή τι δεν σας αρέσει;": "What's missing, or what don't you like?",
+    "Θέλετε να κανονίσουμε μια σύντομη συνάντηση (15–20 λεπτά);": "Would you like to set up a short meeting (15–20 minutes)?",
+    "Όχι, ευχαριστώ": "No, thanks",
+    "Email ή τηλέφωνο για να επικοινωνήσω μαζί σας": "Email or phone so I can contact you",
+    "Όνομα κέντρου (προαιρετικό)": "Clinic name (optional)",
+    "Μην το συμπληρώσετε": "Leave this empty",
+    "Οι απαντήσεις χρησιμοποιούνται μόνο για την έρευνα του μαθήματος ΕΠΛ679 «Ηλεκτρονική Υγεία» και δεν δημοσιεύονται με το όνομά σας ή του κέντρου. Δεν γράφω στοιχεία ασθενών.":
+      "Answers are used only for research in the EPL679 (eHealth) course and are never published with your name or your clinic's. I'm not including any patient details.",
+    "Αποστολή": "Send",
+    "Αποστολή…": "Sending…",
+    "Ευχαριστώ πολύ!": "Thank you very much!",
+    "Η γνώμη σας καταγράφηκε.": "Your opinion has been recorded.",
+    "Η γνώμη σας καταγράφηκε. Θα επικοινωνήσω μαζί σας σύντομα για τη συνάντηση.": "Your opinion has been recorded. I'll contact you soon about the meeting.",
+    "Απαντήστε τουλάχιστον μία ερώτηση.": "Please answer at least one question.",
+    "Γράψτε ένα email ή τηλέφωνο για τη συνάντηση, ή απαντήστε απλώς στο email μου.": "Add an email or phone for the meeting, or simply reply to my email.",
+    "Τσεκάρετε το κουτάκι πάνω από το κουμπί για να σταλεί.": "Tick the box above the button to send.",
+    "Η απάντηση δεν στάλθηκε. Δοκιμάστε ξανά σε λίγο ή απαντήστε απλώς στο email μου.": "Your answer wasn't sent. Please try again in a moment, or simply reply to my email.",
+    "Πρωτότυπο σε δοκιμή, με φανταστικούς ασθενείς. Δεν πωλείται ακόμα και δεν θα χρησιμοποιηθεί με πραγματικά δεδομένα πριν ολοκληρωθεί ο έλεγχος GDPR. Δεν κάνει διάγνωση και δεν προτείνει θεραπεία: ο φυσιοθεραπευτής αποφασίζει και εγκρίνει, το PhysioPath γράφει.":
+      "A prototype in testing, with fictional patients. It isn't for sale yet, and it won't be used with real data before the GDPR check is complete. It doesn't diagnose or suggest treatment: the physiotherapist decides and approves, PhysioPath writes.",
+    "Στυλιανός · Τμήμα Πληροφορικής, Πανεπιστήμιο Κύπρου": "Stylianos · Department of Computer Science, University of Cyprus",
+  };
+  let lang = "gr";
+  const t = (gr) => (lang === "en" && EN[gr]) || gr;
+
+  // Remember each text node's Greek original once, so switching back and forth is lossless.
+  const textNodes = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const n = walker.currentNode, gr = n.nodeValue.trim();
+    if (gr && EN[gr] && !n.parentElement.closest("script")) textNodes.push([n, n.nodeValue]);
+  }
+
+  function setLang(next, remember) {
+    lang = next === "en" ? "en" : "gr";
+    document.documentElement.lang = lang === "en" ? "en" : "el";
+    for (const [n, orig] of textNodes) {
+      const gr = orig.trim();
+      n.nodeValue = lang === "en" ? orig.replace(gr, EN[gr]) : orig;
+    }
+    for (const b of document.querySelectorAll(".lang-switch button"))
+      b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+    // Text the script itself changes (button while sending, thank-you line) is refreshed here too.
+    const btn = document.getElementById("send");
+    btn.textContent = t(btn.disabled ? "Αποστολή…" : "Αποστολή");
+    const tt = document.getElementById("thanks-text");
+    tt.textContent = t(tt.dataset.meeting ? "Η γνώμη σας καταγράφηκε. Θα επικοινωνήσω μαζί σας σύντομα για τη συνάντηση." : "Η γνώμη σας καταγράφηκε.");
+    // «Δοκιμάστε το μόνοι σας» opens the demo in the same language (r=video: where the visitor came from)
+    document.getElementById("try").href = "https://physio-path-nine.vercel.app/try?r=video" + (lang === "en" ? "&lang=en" : "");
+    if (remember) { try { localStorage.setItem("pp-lang", lang); } catch (e) {} }
+  }
+  for (const b of document.querySelectorAll(".lang-switch button"))
+    b.addEventListener("click", () => {
+      setLang(b.dataset.lang, true);
+      // Keep any message on screen in the same language.
+      const s = document.getElementById("status");
+      const back = Object.keys(EN).find((k) => EN[k] === s.textContent) || s.textContent;
+      if (s.textContent) s.textContent = t(back);
+    });
+  {
+    let saved = null;
+    try { saved = localStorage.getItem("pp-lang"); } catch (e) {}
+    const fromUrl = new URLSearchParams(location.search).get("lang");
+    setLang(fromUrl || saved || "gr", false);
+  }
+
+  // Opinion button: stop the pulse once clicked; pop it again when the video finishes.
+  const cta = document.querySelector(".cta:not(.try)");
+  cta.addEventListener("click", () => cta.classList.add("seen"));
+  document.getElementById("demo").addEventListener("ended", () => {
+    cta.classList.remove("again");
+    void cta.offsetWidth; // restart the animation
+    cta.classList.add("again");
+  });
+
+  const form = document.getElementById("feedback");
+  const statusEl = document.getElementById("status");
+  const sendBtn = document.getElementById("send");
+  const meetingFields = document.getElementById("meeting-fields");
+
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "wants_meeting") meetingFields.hidden = e.target.value !== "yes";
+  });
+
+  function say(text, isError) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle("error", !!isError);
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(form);
+    const data = { lang, website: fd.get("website") || "" };
+    for (const f of FIELDS) data[f] = String(fd.get(f) || "").trim();
+    if (data.wants_meeting !== "yes") { data.contact = ""; data.clinic = ""; }
+
+    if (!FIELDS.some((f) => data[f])) return say(t("Απαντήστε τουλάχιστον μία ερώτηση."), true);
+    if (data.wants_meeting === "yes" && !data.contact)
+      return say(t("Γράψτε ένα email ή τηλέφωνο για τη συνάντηση, ή απαντήστε απλώς στο email μου."), true);
+    if (!form.consent.checked) return say(t("Τσεκάρετε το κουτάκι πάνω από το κουμπί για να σταλεί."), true);
+
+    sendBtn.disabled = true;
+    sendBtn.textContent = t("Αποστολή…");
+    say("");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    try {
+      const res = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(data), signal: ctrl.signal });
+      const out = await res.json();
+      if (!out.ok) throw new Error("not ok");
+      form.hidden = true;
+      if (data.wants_meeting === "yes") document.getElementById("thanks-text").dataset.meeting = "1";
+      if (data.wants_meeting === "yes")
+        document.getElementById("thanks-text").textContent = t("Η γνώμη σας καταγράφηκε. Θα επικοινωνήσω μαζί σας σύντομα για τη συνάντηση.");
+      const thanks = document.getElementById("thanks");
+      thanks.hidden = false;
+      thanks.focus();
+    } catch (err) {
+      say(t("Η απάντηση δεν στάλθηκε. Δοκιμάστε ξανά σε λίγο ή απαντήστε απλώς στο email μου."), true);
+      sendBtn.disabled = false;
+      sendBtn.textContent = t("Αποστολή");
+    } finally {
+      clearTimeout(timer);
+    }
+  });
+</script>
+</body>
+</html>
